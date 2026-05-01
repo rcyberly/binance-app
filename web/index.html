@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Binance Futures Testnet Bot</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 40px;
+      background: #f4f7f9;
+      color: #333;
+    }
+    h1 {
+      text-align: center;
+      color: #2c3e50;
+    }
+    form {
+      max-width: 400px;
+      margin: 0 auto;
+      padding: 20px;
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: bold;
+    }
+    input, select {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      box-sizing: border-box;
+    }
+    button {
+      margin-top: 20px;
+      width: 100%;
+      padding: 12px;
+      background: #3498db;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+    button:hover {
+      background: #2980b9;
+    }
+    #result {
+      max-width: 400px;
+      margin: 20px auto;
+      padding: 15px;
+      background: #ecf0f1;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-family: monospace;
+      white-space: pre-wrap;
+    }
+    .error {
+      color: red;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <h1>Trading Bot (Binance Futures Testnet)</h1>
+
+  <form id="orderForm">
+    <label>Symbol:
+      <input type="text" id="symbol" value="BTCUSDT" required>
+    </label>
+
+    <label>Side:
+      <select id="side">
+        <option value="BUY">BUY</option>
+        <option value="SELL">SELL</option>
+      </select>
+    </label>
+
+    <label>Order Type:
+      <select id="orderType">
+        <option value="MARKET">MARKET</option>
+        <option value="LIMIT">LIMIT</option>
+      </select>
+    </label>
+
+    <label>Quantity:
+      <input type="number" id="quantity" step="0.001" value="0.01" required>
+    </label>
+
+    <label>Price (only for LIMIT):
+      <input type="number" id="price" step="0.01">
+    </label>
+
+    <button type="submit">Place Order</button>
+  </form>
+
+  <div id="result"></div>
+
+  <script>
+    document.getElementById("orderForm").addEventListener("submit", async function(e) {
+      e.preventDefault();
+
+      const symbol = document.getElementById("symbol").value;
+      const side = document.getElementById("side").value;
+      const orderType = document.getElementById("orderType").value;
+      const quantity = document.getElementById("quantity").value;
+      const price = document.getElementById("price").value;
+
+      try {
+        const response = await fetch("/api/order", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ symbol, side, order_type: orderType, quantity, price })
+        });
+
+        if (!response.ok) {
+          throw new Error("Server error: " + response.status);
+        }
+
+        const data = await response.json();
+
+        // ✅ Show a friendly message if response is empty
+        if (!data || Object.keys(data).length === 0) {
+          document.getElementById("result").innerHTML = "<span class='error'>No order data returned. Check your API keys or order parameters.</span>";
+        } else {
+          document.getElementById("result").textContent = JSON.stringify(data, null, 2);
+        }
+      } catch (err) {
+        document.getElementById("result").innerHTML = "<span class='error'>Error: " + err.message + "</span>";
+      }
+    });
+  </script>
+</body>
+</html>

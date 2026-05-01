@@ -1,0 +1,3 @@
+2026-05-01 12:45:26,042 [ERROR] Order failed: APIError(code=-2014): API-key format invalid.
+2026-05-01 12:56:09,382 [INFO] Order response: {}
+2026-05-01 12:56:40,103 [INFO] Order response: {}
